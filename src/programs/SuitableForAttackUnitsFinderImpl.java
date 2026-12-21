@@ -4,6 +4,7 @@ import com.battle.heroes.army.Unit;
 import com.battle.heroes.army.programs.SuitableForAttackUnitsFinder;
 
 import java.util.ArrayList;
+import java.util.Arrays;
 import java.util.List;
 
 public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsFinder {
@@ -17,15 +18,18 @@ public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsF
             return result;
         }
 
-        int startCol = isLeftArmyTarget ? 0 : columnsCount - 1;
-        int endCol = isLeftArmyTarget ? columnsCount : -1;
-        int step = isLeftArmyTarget ? 1 : -1;
+        int startCol = isLeftArmyTarget ? columnsCount - 1 : 0;
+        int endCol = isLeftArmyTarget ? -1 : columnsCount;
+        int step = isLeftArmyTarget ? -1 : 1;
 
-        boolean[] occupiedRow = new boolean[HEIGHT];
+        List<List<Unit>> columns = new ArrayList<>(unitsByRow);
+        boolean[] occupiedAhead = new boolean[HEIGHT];
+        boolean[] occupiedHere = new boolean[HEIGHT];
 
         for (int col = startCol; col != endCol; col += step) {
-            List<Unit> columnUnits = unitsByRow.get(col);
+            List<Unit> columnUnits = columns.get(col);
             if (columnUnits == null) {
+                Arrays.fill(occupiedAhead, false);
                 continue;
             }
 
@@ -34,11 +38,17 @@ public class SuitableForAttackUnitsFinderImpl implements SuitableForAttackUnitsF
                     continue;
                 }
                 int y = unit.getyCoordinate();
-                if (y >= 0 && y < HEIGHT && !occupiedRow[y]) {
-                    occupiedRow[y] = true;
-                    result.add(unit);
+                if (y >= 0 && y < HEIGHT) {
+                    occupiedHere[y] = true;
+                    if (!occupiedAhead[y]) {
+                        result.add(unit);
+                    }
                 }
             }
+            boolean[] previous = occupiedAhead;
+            occupiedAhead = occupiedHere;
+            occupiedHere = previous;
+            Arrays.fill(occupiedHere, false);
         }
 
         return result;

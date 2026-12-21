@@ -43,6 +43,13 @@ public class SimulateBattleImpl implements SimulateBattle {
                     printBattleLog.printBattleLog(unit, target);
                 }
 
+                if (!unit.isAlive()) {
+                    if (playerTurn) {
+                        playerAlive--;
+                    } else {
+                        computerAlive--;
+                    }
+                }
                 if (target != null && target != unit) {
                     attackMade = true;
                     if (!target.isAlive()) {
@@ -56,9 +63,14 @@ public class SimulateBattleImpl implements SimulateBattle {
                 playerTurn = !playerTurn;
             }
 
-            if (!attackMade) {
+            if (!attackMade || playerAlive == 0 || computerAlive == 0) {
                 return;
             }
+
+            playerUnits.removeIf(unit -> !unit.isAlive());
+            computerUnits.removeIf(unit -> !unit.isAlive());
+            playerUnits.sort(Comparator.comparingInt(Unit::getBaseAttack).reversed());
+            computerUnits.sort(Comparator.comparingInt(Unit::getBaseAttack).reversed());
         }
     }
 
